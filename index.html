@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#0a0a1a"/>
+<meta name="description" content="CifrasIF - Sistema de Cifras para Violão do IF"/>
+<link rel="manifest" href="manifest.json"/>
+<title>CifrasIF — Sistema de Cifras para Violão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+:root {
+  --bg: #06060f;
+  --bg2: #0d0d1f;
+  --bg3: #13132a;
+  --surface: rgba(255,255,255,0.04);
+  --surface2: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0f0ff;
+  --text2: rgba(240,240,255,0.6);
+  --text3: rgba(240,240,255,0.35);
+  --accent: #7c6af7;
+  --accent2: #a78bfa;
+  --accent3: #c4b5fd;
+  --green: #34d399;
+  --gold: #fbbf24;
+  --red: #f87171;
+  --glass: rgba(13,13,31,0.7);
+  --glass2: rgba(255,255,255,0.05);
+  --shadow: 0 8px 32px rgba(0,0,0,0.5);
+  --shadow2: 0 2px 12px rgba(0,0,0,0.3);
+  --radius: 20px;
+  --radius2: 14px;
+  --radius3: 10px;
+  --font: 'DM Sans', sans-serif;
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+[data-theme="light"] {
+  --bg: #f0f0f8;
+  --bg2: #e8e8f5;
+  --bg3: #dcdcf0;
+  --surface: rgba(255,255,255,0.7);
+  --surface2: rgba(255,255,255,0.9);
+  --border: rgba(0,0,0,0.07);
+  --border2: rgba(0,0,0,0.12);
+  --text: #1a1a3a;
+  --text2: rgba(26,26,58,0.6);
+  --text3: rgba(26,26,58,0.35);
+  --glass: rgba(240,240,248,0.8);
+  --glass2: rgba(255,255,255,0.6);
+  --shadow: 0 8px 32px rgba(124,106,247,0.15);
+  --shadow2: 0 2px 12px rgba(124,106,247,0.1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:15px;
+  line-height:1.6;
+  overflow-x:hidden;
+  transition:background var(--transition), color var(--transition);
+}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+::selection{background:var(--accent);color:#fff}
+
+/* Noise texture overlay */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:0;
+  opacity:0.4;
+}
+
+.app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+
+/* GLASSMORPHISM CARDS */
+.glass-card{
+  background:var(--surface);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  transition:all var(--transition);
+}
+.glass-card:hover{
+  border-color:var(--border2);
+  box-shadow:var(--shadow);
+  transform:translateY(-2px);
+}
+
+/* NAVIGATION */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:12px 24px;
+  background:var(--glass);
+  backdrop-filter:blur(24px) saturate(200%);
+  -webkit-backdrop-filter:blur(24px) saturate(200%);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:16px;
+  transition:all var(--transition);
+}
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--font-display);
+  font-size:20px;font-weight:800;
+  background:linear-gradient(135deg,var(--accent2),var(--green));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-decoration:none;cursor:pointer;flex-shrink:0;
+}
+.nav-logo svg{width:36px;height:36px;flex-shrink:0}
+.nav-search{
+  flex:1;max-width:400px;
+  position:relative;
+}
+.nav-search input{
+  width:100%;padding:10px 16px 10px 40px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:50px;
+  color:var(--text);font-family:var(--font);font-size:14px;
+  outline:none;transition:all var(--transition);
+}
+.nav-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,106,247,0.15)}
+.nav-search input::placeholder{color:var(--text3)}
+.nav-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+.nav-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.nav-btn{
+  display:flex;align-items:center;justify-content:center;
+  width:38px;height:38px;border-radius:50%;
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--text2);cursor:pointer;
+  transition:all var(--transition);font-size:16px;
+}
+.nav-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);transform:scale(1.05)}
+.nav-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.nav-tabs{display:flex;gap:4px;background:var(--surface);border-radius:50px;padding:4px;border:1px solid var(--border)}
+.nav-tab{
+  padding:6px 14px;border-radius:50px;
+  font-size:13px;font-weight:500;
+  color:var(--text2);cursor:pointer;
+  transition:all var(--transition);white-space:nowrap;
+  background:transparent;border:none;font-family:var(--font);
+}
+.nav-tab.active{background:var(--accent);color:#fff;box-shadow:0 2px 12px rgba(124,106,247,0.4)}
+
+/* MAIN CONTENT */
+.main{padding-top:70px;flex:1}
+.page{display:none;animation:fadeInUp 0.5s ease forwards}
+.page.active{display:block}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulse-ring{0%{box-shadow:0 0 0 0 rgba(124,106,247,0.4)}70%{box-shadow:0 0 0 12px rgba(124,106,247,0)}100%{box-shadow:0 0 0 0 rgba(124,106,247,0)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+.container{max-width:1200px;margin:0 auto;padding:0 20px}
+.section{padding:32px 0}
+
+/* HERO */
+.hero{
+  position:relative;overflow:hidden;
+  padding:80px 20px 60px;
+  text-align:center;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%, rgba(124,106,247,0.15) 0%, transparent 70%),
+              radial-gradient(ellipse 40% 40% at 80% 50%, rgba(52,211,153,0.08) 0%, transparent 60%);
+  pointer-events:none;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 14px;border-radius:50px;
+  background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.25);
+  font-size:12px;font-weight:600;color:var(--accent2);
+  margin-bottom:20px;letter-spacing:0.5px;
+  animation:pulse-ring 2s infinite;
+}
+.hero h1{
+  font-family:var(--font-display);
+  font-size:clamp(36px,6vw,72px);font-weight:800;
+  line-height:1.1;margin-bottom:16px;
+  background:linear-gradient(135deg,var(--text) 0%,var(--accent3) 50%,var(--green) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero p{font-size:16px;color:var(--text2);max-width:500px;margin:0 auto 32px}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 24px;border-radius:50px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-weight:600;font-size:14px;
+  border:none;cursor:pointer;font-family:var(--font);
+  box-shadow:0 4px 20px rgba(124,106,247,0.4);
+  transition:all var(--transition-spring);
+}
+.btn-primary:hover{transform:scale(1.04) translateY(-1px);box-shadow:0 8px 32px rgba(124,106,247,0.5)}
+.btn-secondary{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 24px;border-radius:50px;
+  background:var(--surface);border:1px solid var(--border2);
+  color:var(--text);font-weight:500;font-size:14px;
+  cursor:pointer;font-family:var(--font);
+  transition:all var(--transition);
+}
+.btn-secondary:hover{background:var(--surface2);border-color:var(--accent);transform:translateY(-1px)}
+
+/* STATS ROW */
+.stats-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:32px 0}
+.stat-card{
+  padding:20px 28px;text-align:center;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius2);
+  transition:all var(--transition);flex:1;min-width:120px;max-width:180px;
+}
+.stat-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--shadow)}
+.stat-number{font-family:var(--font-display);font-size:28px;font-weight:800;color:var(--accent2)}
+.stat-label{font-size:12px;color:var(--text3);margin-top:4px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase}
+
+/* GRID LAYOUTS */
+.grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+
+/* SONG CARD */
+.song-card{
+  padding:20px;cursor:pointer;position:relative;overflow:hidden;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);
+  transition:all var(--transition-spring);
+}
+.song-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent 0%,rgba(124,106,247,0.05) 100%);
+  opacity:0;transition:opacity var(--transition);
+}
+.song-card:hover{transform:translateY(-4px) scale(1.01);border-color:rgba(124,106,247,0.3);box-shadow:0 16px 48px rgba(0,0,0,0.3)}
+.song-card:hover::before{opacity:1}
+.song-thumb{
+  width:100%;aspect-ratio:16/9;border-radius:var(--radius3);
+  background:linear-gradient(135deg,var(--bg3),var(--bg2));
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:14px;font-size:32px;overflow:hidden;position:relative;
+}
+.song-thumb-gradient{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--accent) 0%,var(--green) 100%);
+  opacity:0.15;
+}
+.song-meta{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.song-genre{
+  font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  padding:3px 8px;border-radius:50px;
+  background:rgba(124,106,247,0.15);color:var(--accent2);
+}
+.song-diff{display:flex;gap:2px}
+.song-diff span{width:6px;height:6px;border-radius:50%;background:var(--border2)}
+.song-diff span.filled{background:var(--gold)}
+.song-title{font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:4px;line-height:1.3}
+.song-artist{font-size:13px;color:var(--text2)}
+.song-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.song-rating{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--gold)}
+.song-views{font-size:11px;color:var(--text3)}
+.fav-btn{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--surface2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:13px;
+  transition:all var(--transition);
+}
+.fav-btn:hover,.fav-btn.active{background:rgba(248,113,113,0.15);border-color:var(--red);color:var(--red);transform:scale(1.15)}
+
+/* CHORD DIAGRAM */
+.chord-diagram{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:20px;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  cursor:pointer;transition:all var(--transition-spring);
+}
+.chord-diagram:hover{transform:translateY(-4px) scale(1.02);border-color:var(--accent);box-shadow:0 12px 40px rgba(124,106,247,0.2)}
+.chord-name{font-family:var(--font-display);font-size:20px;font-weight:800;color:var(--accent2)}
+.chord-type{font-size:11px;color:var(--text3);letter-spacing:0.5px;text-transform:uppercase}
+.chord-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:0;width:140px}
+.chord-fret{
+  height:28px;border-right:1px solid var(--border2);
+  position:relative;display:flex;align-items:center;justify-content:center;
+}
+.chord-fret:last-child{border-right:none}
+.chord-fret.fret-bar{border-bottom:1px solid var(--border2)}
+.chord-dot{
+  width:18px;height:18px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 2px 8px rgba(124,106,247,0.4);
+  position:absolute;
+}
+.chord-open{font-size:10px;color:var(--green);font-weight:700}
+.chord-muted{font-size:10px;color:var(--red);font-weight:700}
+.chord-strings{display:flex;gap:0;width:140px}
+.chord-string-label{flex:1;text-align:center;font-size:9px;color:var(--text3);font-family:var(--font-mono)}
+.chord-nut{width:140px;height:4px;background:var(--text2);border-radius:2px;margin-bottom:1px}
+.fret-lines{display:flex;flex-direction:column;width:140px}
+.fret-line{height:28px;border-bottom:1px solid var(--border);position:relative}
+
+/* CIFRA VIEW */
+.cifra-view{max-width:800px;margin:0 auto;padding:20px}
+.cifra-header{margin-bottom:32px}
+.cifra-title{font-family:var(--font-display);font-size:clamp(24px,4vw,40px);font-weight:800;margin-bottom:8px}
+.cifra-artist{font-size:18px;color:var(--accent2);margin-bottom:16px}
+.cifra-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cifra-tag{
+  padding:4px 12px;border-radius:50px;font-size:12px;font-weight:500;
+  background:var(--surface);border:1px solid var(--border);color:var(--text2);
+}
+.cifra-controls{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:16px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius2);margin-bottom:24px;
+}
+.control-group{display:flex;align-items:center;gap:8px}
+.control-label{font-size:12px;color:var(--text3);font-weight:500}
+.control-btn{
+  padding:6px 14px;border-radius:50px;
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);font-size:13px;font-weight:500;
+  cursor:pointer;font-family:var(--font);
+  transition:all var(--transition);
+}
+.control-btn:hover,.control-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.scroll-speed{
+  display:flex;align-items:center;gap:8px;
+}
+.speed-slider{
+  -webkit-appearance:none;appearance:none;
+  width:80px;height:4px;border-radius:2px;
+  background:var(--border2);outline:none;cursor:pointer;
+}
+.speed-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--accent);cursor:pointer;box-shadow:0 2px 8px rgba(124,106,247,0.4);
+}
+.lyrics-block{
+  font-family:var(--font-mono);
+  font-size:14px;line-height:2.2;
+  white-space:pre-wrap;
+}
+.chord-inline{
+  color:var(--accent2);font-weight:700;
+  cursor:pointer;
+  transition:all var(--transition);
+  display:inline-block;
+}
+.chord-inline:hover{color:var(--green);transform:scale(1.1)}
+.lyrics-line{color:var(--text);line-height:1.8}
+
+/* YOUTUBE PLAYER */
+.yt-player{
+  border-radius:var(--radius);overflow:hidden;
+  box-shadow:var(--shadow);margin:24px 0;
+  aspect-ratio:16/9;background:var(--bg3);
+  border:1px solid var(--border);
+  position:relative;
+}
+.yt-player iframe{width:100%;height:100%;border:none}
+.yt-overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:var(--bg3);cursor:pointer;
+  transition:all var(--transition);
+  flex-direction:column;gap:12px;
+}
+.yt-play-btn{
+  width:64px;height:64px;border-radius:50%;
+  background:linear-gradient(135deg,#ff0000,#cc0000);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;box-shadow:0 8px 32px rgba(255,0,0,0.4);
+  animation:float 3s ease-in-out infinite;
+  transition:transform var(--transition-spring);
+}
+.yt-overlay:hover .yt-play-btn{transform:scale(1.1)}
+
+/* SEARCH DROPDOWN */
+.search-dropdown{
+  position:absolute;top:calc(100% + 8px);left:0;right:0;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--radius2);overflow:hidden;
+  box-shadow:var(--shadow);z-index:200;
+  animation:fadeInUp 0.2s ease forwards;
+}
+.search-result-item{
+  padding:12px 16px;display:flex;align-items:center;gap:12px;
+  cursor:pointer;transition:background var(--transition);
+  border-bottom:1px solid var(--border);
+}
+.search-result-item:last-child{border-bottom:none}
+.search-result-item:hover{background:var(--surface2)}
+.search-result-icon{
+  width:32px;height:32px;border-radius:8px;
+  background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:14px;
+  flex-shrink:0;
+}
+.search-result-text{flex:1}
+.search-result-title{font-size:13px;font-weight:500}
+.search-result-sub{font-size:11px;color:var(--text3)}
+
+/* FILTER BAR */
+.filter-bar{
+  display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:24px;
+  scrollbar-width:none;
+}
+.filter-bar::-webkit-scrollbar{display:none}
+.filter-chip{
+  padding:8px 16px;border-radius:50px;white-space:nowrap;
+  font-size:13px;font-weight:500;
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--text2);cursor:pointer;
+  transition:all var(--transition);flex-shrink:0;
+}
+.filter-chip:hover{border-color:var(--accent);color:var(--text)}
+.filter-chip.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 12px rgba(124,106,247,0.3)}
+
+/* SECTION HEADER */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.section-title{font-family:var(--font-display);font-size:22px;font-weight:800}
+.section-link{font-size:13px;color:var(--accent2);cursor:pointer;transition:color var(--transition)}
+.section-link:hover{color:var(--green)}
+
+/* PROFILE */
+.profile-header{
+  padding:32px;margin-bottom:24px;
+  background:linear-gradient(135deg,rgba(124,106,247,0.1) 0%,rgba(52,211,153,0.05) 100%);
+  border:1px solid var(--border);border-radius:var(--radius);
+  display:flex;align-items:center;gap:24px;
+}
+.avatar{
+  width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--green));
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;font-weight:800;color:#fff;
+  font-family:var(--font-display);flex-shrink:0;
+  box-shadow:0 0 0 4px rgba(124,106,247,0.2);
+  animation:pulse-ring 3s infinite;
+}
+.profile-info h2{font-family:var(--font-display);font-size:22px;font-weight:800}
+.profile-info p{color:var(--text2);font-size:13px}
+.profile-stats{display:flex;gap:24px;margin-top:12px}
+.profile-stat{text-align:center}
+.profile-stat-n{font-family:var(--font-display);font-size:20px;font-weight:800;color:var(--accent2)}
+.profile-stat-l{font-size:11px;color:var(--text3)}
+
+/* ADMIN */
+.admin-card{
+  padding:20px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);
+}
+.admin-table{width:100%;border-collapse:collapse;font-size:13px}
+.admin-table th{padding:10px 14px;text-align:left;color:var(--text3);font-weight:600;letter-spacing:0.5px;text-transform:uppercase;font-size:11px;border-bottom:1px solid var(--border)}
+.admin-table td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--text2)}
+.admin-table tr:hover td{background:var(--surface2)}
+.badge{padding:3px 8px;border-radius:50px;font-size:10px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase}
+.badge-green{background:rgba(52,211,153,0.15);color:var(--green)}
+.badge-gold{background:rgba(251,191,36,0.15);color:var(--gold)}
+.badge-red{background:rgba(248,113,113,0.15);color:var(--red)}
+.badge-purple{background:rgba(124,106,247,0.15);color:var(--accent2)}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  animation:fadeIn 0.2s ease;
+}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:32px;
+  max-width:480px;width:100%;
+  animation:scaleIn 0.3s var(--transition-spring);
+  max-height:90vh;overflow-y:auto;
+}
+.modal h2{font-family:var(--font-display);font-size:24px;font-weight:800;margin-bottom:8px}
+.modal p{color:var(--text2);margin-bottom:24px}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;letter-spacing:0.5px;text-transform:uppercase}
+.form-input{
+  width:100%;padding:12px 16px;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--radius3);color:var(--text);
+  font-family:var(--font);font-size:14px;outline:none;
+  transition:all var(--transition);
+}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,106,247,0.15)}
+.form-input::placeholder{color:var(--text3)}
+.modal-footer{display:flex;gap:12px;margin-top:24px}
+.modal-close{
+  position:absolute;top:16px;right:16px;
+  width:32px;height:32px;border-radius:50%;
+  background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:16px;color:var(--text2);
+  transition:all var(--transition);
+}
+.modal-close:hover{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:1000;display:flex;flex-direction:column;gap:8px}
+.toast{
+  padding:12px 20px;border-radius:var(--radius3);
+  background:var(--bg2);border:1px solid var(--border2);
+  color:var(--text);font-size:13px;font-weight:500;
+  box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:10px;
+  animation:slideInRight 0.3s ease;
+  min-width:250px;
+}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--red)}
+.toast.info{border-left:3px solid var(--accent2)}
+
+/* CREDITS */
+.credits-page{
+  min-height:calc(100vh - 70px);
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;text-align:center;padding:40px 20px;
+}
+.credits-logo-big{
+  width:120px;height:120px;border-radius:32px;
+  background:linear-gradient(135deg,var(--accent),var(--green));
+  display:flex;align-items:center;justify-content:center;
+  font-size:60px;margin:0 auto 24px;
+  box-shadow:0 20px 60px rgba(124,106,247,0.4);
+  animation:float 3s ease-in-out infinite;
+}
+.credits-name{
+  font-family:var(--font-display);
+  font-size:clamp(40px,8vw,80px);font-weight:800;
+  background:linear-gradient(135deg,var(--accent2),var(--green));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:8px;
+}
+.credits-role{font-size:18px;color:var(--text2);margin-bottom:32px}
+.credits-divider{width:60px;height:3px;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:2px;margin:24px auto}
+.credits-text{max-width:500px;color:var(--text2);line-height:1.8}
+
+/* CAPIVARA LOGO SVG */
+.capivara-logo{animation:float 4s ease-in-out infinite}
+
+/* SCROLLING INDICATOR */
+.scroll-indicator{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+  background:var(--glass);border:1px solid var(--border2);
+  border-radius:50px;padding:8px 16px;
+  display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);
+  backdrop-filter:blur(12px);z-index:50;
+  transition:all var(--transition);
+}
+.scroll-dot{width:6px;height:6px;border-radius:50%;background:var(--accent2);animation:spin 1s linear infinite}
+
+/* BOTTOM NAV (mobile) */
+.bottom-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:var(--glass);border-top:1px solid var(--border);
+  backdrop-filter:blur(24px);
+  padding:8px 16px 20px;
+  gap:4px;justify-content:space-around;align-items:center;
+}
+.bottom-nav-btn{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 16px;border-radius:16px;
+  cursor:pointer;font-size:10px;font-weight:600;color:var(--text3);
+  transition:all var(--transition);letter-spacing:0.5px;
+  background:transparent;border:none;font-family:var(--font);
+}
+.bottom-nav-btn.active{color:var(--accent2);background:rgba(124,106,247,0.1)}
+.bottom-nav-btn svg{width:22px;height:22px}
+
+/* PLAYLIST CARD */
+.playlist-card{
+  padding:20px;border-radius:var(--radius2);
+  background:var(--surface);border:1px solid var(--border);
+  cursor:pointer;transition:all var(--transition-spring);
+  position:relative;overflow:hidden;
+}
+.playlist-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--accent) 0%,var(--green) 100%);
+  opacity:0;transition:opacity var(--transition);
+}
+.playlist-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.playlist-card:hover::after{opacity:0.05}
+.playlist-cover{
+  width:100%;aspect-ratio:1;border-radius:var(--radius3);
+  background:linear-gradient(135deg,var(--bg3),var(--bg2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:40px;margin-bottom:14px;
+  border:1px solid var(--border);
+}
+.playlist-title{font-family:var(--font-display);font-size:15px;font-weight:700;margin-bottom:4px}
+.playlist-count{font-size:12px;color:var(--text3)}
+
+/* LOADING SKELETON */
+.skeleton{
+  background:linear-gradient(90deg,var(--surface) 25%,var(--surface2) 50%,var(--surface) 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.5s infinite;
+  border-radius:8px;
+}
+
+/* FLOATING ACTION BUTTON */
+.fab{
+  position:fixed;bottom:90px;right:20px;
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;color:#fff;cursor:pointer;z-index:50;
+  box-shadow:0 8px 24px rgba(124,106,247,0.5);
+  transition:all var(--transition-spring);
+  border:none;
+}
+.fab:hover{transform:scale(1.1) rotate(10deg);box-shadow:0 12px 36px rgba(124,106,247,0.6)}
+
+@media(max-width:768px){
+  .bottom-nav{display:flex}
+  .main{padding-bottom:80px}
+  .nav-tabs{display:none}
+  .fab{bottom:100px}
+  .grid-3{grid-template-columns:1fr 1fr}
+  .grid-4{grid-template-columns:1fr 1fr}
+  .grid-2{grid-template-columns:1fr}
+  .hero{padding:48px 16px 40px}
+  .profile-header{flex-direction:column;text-align:center}
+  .profile-stats{justify-content:center}
+  .stats-row{gap:8px}
+  .stat-card{padding:14px 16px}
+}
+@media(max-width:480px){
+  .grid-3{grid-template-columns:1fr}
+  .grid-4{grid-template-columns:1fr 1fr}
+  .nav{padding:10px 16px}
+  .nav-search{display:none}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback}=React;
+
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const SONGS=[
+  {id:1,title:"Garota de Ipanema",artist:"Tom Jobim",genre:"Bossa Nova",diff:2,rating:4.8,views:12400,chords:["Fá","Sol7","Gol7M","Mi7"],thumb:"🎵",ytId:"vPBsxCcRw_E",lyrics:`[Fá]Olha que [Sol7]coisa mais linda [Gol7M]mais cheia de graça\n[Mi7]É ela menina [Sol7]que vem e que passa\nNum [Gom7]doce balanço [Mi7]caminho do [Lam7]mar\n\n[Ré7]Moça do [Rem7]corpo [Sol7]dourado\nDo [Sol7M]sol de Ipanema [Sol7]o seu balançado\nÉ [Sol7M]mais que um [Sol7]poema [Lam7]a mais bela [Ré7]coisa\n\n[Fá]Ah, porque [Sol7]estou tão sozinho\nAh, [Gol7M]porque tudo é [Mi7]tão triste\nAh, a beleza que existe\nA beleza que não é [Sol7]só minha\nQue também passa [Gom7]sozinha`},
+  {id:2,title:"Evidências",artist:"Chitãozinho & Xororó",genre:"Sertanejo",diff:3,rating:4.6,views:18200,chords:["Ré","Lam","Sol","Mi7"],thumb:"🤠",ytId:"cBEsMBbqFhc",lyrics:`[Ré]Você vai ver que eu sei [Lam]sofrer\nVocê vai [Sol]ver quem sou eu\n[Mi7]Quando me puser de [Lam]lado\nVai ficar arrependido\n\n[Ré]Deixa eu ir preciso [Lam]andar\nVou por aí a [Sol]procurar\n[Mi7]Rir pra não [Lam]chorar\n\n[Sol]Se a saudade [Ré]doer\n[Lam]E a vontade [Mi7]apertar\n[Sol]Meu bem vou [Ré]entender\nQue é da vida [Lam]esse pesar`},
+  {id:3,title:"No Woman No Cry",artist:"Bob Marley",genre:"Reggae",diff:1,rating:4.9,views:25000,chords:["Dó","Sol","Lam","Fá"],thumb:"🇯🇲",ytId:"x59kS2AOrGM",lyrics:`[Dó]No woman [Sol]no cry\n[Lam]No woman [Fá]no cry\n[Dó]No woman [Sol]no cry\n[Lam]No woman [Fá]no cry\n\n[Dó]Said said said I remember [Sol]when we used to sit\n[Lam]In the government [Fá]yard in Trenchtown\n[Dó]Observing the [Sol]hypocrites\nAs they would [Lam]mingle with the [Fá]good people we meet`},
+  {id:4,title:"Wonderwall",artist:"Oasis",genre:"Rock",diff:2,rating:4.7,views:31200,chords:["Em7","G","Dsus4","A7sus4"],thumb:"🎸",ytId:"bx1Bh8ZvH84",lyrics:`[Em7]Today is gonna be the day that they're gonna throw it back to [G]you\n[Dsus4]By now you should have somehow realized what you gotta [A7sus4]do\n[Em7]I don't believe that anybody feels the way I do [G]about you [Dsus4]now [A7sus4]\n\n[Em7]Backbeat the word was on the street that the fire in your [G]heart is out\n[Dsus4]I'm sure you've heard it all before but you never really had a [A7sus4]doubt`},
+  {id:5,title:"Wish You Were Here",artist:"Pink Floyd",genre:"Rock",diff:3,rating:5.0,views:22800,chords:["Em","G","A","C"],thumb:"🌊",ytId:"hjpF8ukSrvk",lyrics:`[Em]So so you think you can [G]tell\n[A]Heaven from hell\n[C]Blue skies from pain\n[G]Can you tell a green [Em]field\nFrom a cold steel [G]rail\nA smile from a [A]veil\nDo you think you can [C]tell\n\n[Em]Did they get you to [G]trade\n[A]Your heroes for ghosts\n[C]Hot ashes for trees\n[G]Hot air for a cool [Em]breeze`},
+  {id:6,title:"Asa Branca",artist:"Luiz Gonzaga",genre:"Forró",diff:2,rating:4.9,views:14600,chords:["Dó","Sol7","Fá","Ré7"],thumb:"🌵",ytId:"AoXSRINHiJ8",lyrics:`[Dó]Quando o[Sol7]virei jagunço\n[Fá]Me deu um que[Dó]branto\n[Dó]Mais vim de São [Sol7]Paulo\n[Fá]Quero ver meu [Dó]canto\n\n[Dó]Eu vou pra [Sol7]Recife\n[Fá]Conhecer a Oi[Dó]tenta\n[Ré7]Sei que a saudade [Sol7]dói\n[Fá]Mas a pátria me [Dó]espera`},
+];
+
+const CHORDS=[
+  {name:"Dó",type:"Maior",fingers:[[1,2,"B"],[2,3,"G"],[3,2,"A"],[4,1,"E"],[5,0,"d"],[6,0,"g"]],fret:0},
+  {name:"Ré",type:"Maior",fingers:[[1,3,"B"],[2,2,"E"],[3,2,"B"],[4,0,null],[5,"x",null],[6,"x",null]],fret:0},
+  {name:"Mi",type:"Maior",fingers:[[1,0,null],[2,0,null],[3,1,"G"],[4,2,"A"],[5,2,"D"],[6,0,null]],fret:0},
+  {name:"Fá",type:"Maior",fingers:[[1,1,"B"],[2,1,"E"],[3,2,"G"],[4,3,"A"],[5,3,"D"],[6,1,"e"]],fret:1},
+  {name:"Sol",type:"Maior",fingers:[[1,3,"e"],[2,0,null],[3,0,null],[4,0,null],[5,2,"A"],[6,3,"E"]],fret:0},
+  {name:"Lá",type:"Maior",fingers:[[1,0,null],[2,2,"B"],[3,2,"G"],[4,2,"D"],[5,0,null],[6,"x",null]],fret:0},
+  {name:"Si",type:"Maior",fingers:[[1,2,"B"],[2,4,"E"],[3,4,"B"],[4,4,"G"],[5,2,"A"],[6,"x",null]],fret:0},
+  {name:"Am",type:"Menor",fingers:[[1,0,null],[2,1,"B"],[3,2,"G"],[4,2,"D"],[5,0,null],[6,"x",null]],fret:0},
+  {name:"Em",type:"Menor",fingers:[[1,0,null],[2,0,null],[3,0,null],[4,2,"A"],[5,2,"D"],[6,0,null]],fret:0},
+  {name:"Dm",type:"Menor",fingers:[[1,1,"B"],[2,3,"E"],[3,2,"B"],[4,0,null],[5,"x",null],[6,"x",null]],fret:0},
+  {name:"G7",type:"7ª Dom.",fingers:[[1,1,"e"],[2,0,null],[3,0,null],[4,0,null],[5,2,"A"],[6,3,"E"]],fret:0},
+  {name:"C7",type:"7ª Dom.",fingers:[[1,0,null],[2,1,"B"],[3,3,"G"],[4,2,"D"],[5,3,"A"],[6,"x",null]],fret:0},
+  {name:"B7",type:"7ª Dom.",fingers:[[1,2,"B"],[2,0,null],[3,2,"G"],[4,1,"D"],[5,2,"A"],[6,"x",null]],fret:0},
+  {name:"Bdim",type:"Diminuto",fingers:[[1,"x",null],[2,3,"e"],[3,2,"B"],[4,3,"G"],[5,1,"D"],[6,"x",null]],fret:0},
+  {name:"A#",type:"Maior",fingers:[[1,1,"e"],[2,1,"B"],[3,2,"G"],[4,3,"D"],[5,3,"A"],[6,1,"E"]],fret:1},
+  {name:"F#m",type:"Menor",fingers:[[1,2,"e"],[2,2,"B"],[3,2,"G"],[4,4,"D"],[5,4,"A"],[6,2,"E"]],fret:2},
+];
+
+const GENRES=["Todos","Bossa Nova","Sertanejo","Reggae","Rock","Forró","MPB","Pop","Jazz","Blues"];
+const DIFFS=["Todos","Iniciante","Intermediário","Avançado"];
+
+// ─── CAPIVARA SVG LOGO ───────────────────────────────────────────────────────
+function CapivaraLogo({size=36}){
+  return(
+    <svg width={size} height={size} viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="capivara-logo">
+      <defs>
+        <linearGradient id="cg1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#7c6af7"/>
+          <stop offset="100%" stopColor="#34d399"/>
+        </linearGradient>
+      </defs>
+      {/* Body */}
+      <ellipse cx="48" cy="62" rx="30" ry="22" fill="url(#cg1)" opacity="0.9"/>
+      {/* Head */}
+      <ellipse cx="50" cy="38" rx="22" ry="18" fill="url(#cg1)"/>
+      {/* Nose area */}
+      <rect x="40" y="42" width="20" height="12" rx="6" fill="rgba(255,255,255,0.2)"/>
+      {/* Eyes */}
+      <circle cx="43" cy="33" r="4" fill="#fff"/>
+      <circle cx="57" cy="33" r="4" fill="#fff"/>
+      <circle cx="44" cy="33" r="2.5" fill="#1a1a3a"/>
+      <circle cx="58" cy="33" r="2.5" fill="#1a1a3a"/>
+      {/* Eye shine */}
+      <circle cx="45" cy="32" r="1" fill="#fff"/>
+      <circle cx="59" cy="32" r="1" fill="#fff"/>
+      {/* Nostrils */}
+      <ellipse cx="47" cy="48" rx="2.5" ry="1.5" fill="rgba(0,0,0,0.3)"/>
+      <ellipse cx="53" cy="48" rx="2.5" ry="1.5" fill="rgba(0,0,0,0.3)"/>
+      {/* Ears */}
+      <ellipse cx="32" cy="26" rx="6" ry="7" fill="url(#cg1)"/>
+      <ellipse cx="68" cy="26" rx="6" ry="7" fill="url(#cg1)"/>
+      <ellipse cx="32" cy="26" rx="3" ry="4" fill="rgba(255,255,255,0.2)"/>
+      <ellipse cx="68" cy="26" rx="3" ry="4" fill="rgba(255,255,255,0.2)"/>
+      {/* Guitar body */}
+      <ellipse cx="76" cy="68" rx="12" ry="15" fill="#fbbf24" opacity="0.9"/>
+      <ellipse cx="76" cy="60" rx="9" ry="10" fill="#fbbf24" opacity="0.9"/>
+      {/* Guitar neck */}
+      <rect x="73" y="28" width="5" height="28" rx="2.5" fill="#f59e0b"/>
+      {/* Guitar strings */}
+      <line x1="74" y1="30" x2="74" y2="55" stroke="rgba(255,255,255,0.5)" strokeWidth="0.7"/>
+      <line x1="75.5" y1="30" x2="75.5" y2="55" stroke="rgba(255,255,255,0.5)" strokeWidth="0.7"/>
+      <line x1="77" y1="30" x2="77" y2="55" stroke="rgba(255,255,255,0.5)" strokeWidth="0.7"/>
+      {/* Guitar hole */}
+      <circle cx="76" cy="65" r="4" fill="rgba(0,0,0,0.4)"/>
+      {/* Arms holding guitar */}
+      <path d="M65 55 Q70 50 72 45" stroke="url(#cg1)" strokeWidth="6" strokeLinecap="round" fill="none"/>
+      {/* Tech element: glasses */}
+      <path d="M38 30 L44 30 M56 30 L62 30 M44 30 Q50 27 56 30" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
+    </svg>
+  )
+}
+
+// ─── CHORD DIAGRAM COMPONENT ─────────────────────────────────────────────────
+function ChordDiagram({chord,onClick}){
+  const strings=['E','A','D','G','B','e'];
+  const FRETS=4;
+  const dots=chord.fingers.filter(f=>typeof f[1]==='number'&&f[1]>0);
+  const openStrings=chord.fingers.filter(f=>f[1]===0);
+  const mutedStrings=chord.fingers.filter(f=>f[1]==='x');
+  return(
+    <div className="chord-diagram" onClick={onClick}>
+      <div className="chord-name">{chord.name}</div>
+      <div className="chord-type">{chord.type}</div>
+      <svg width="120" height="110" viewBox="0 0 120 110">
+        {/* Nut */}
+        <rect x="10" y="15" width="100" height="4" rx="2" fill="var(--text2)"/>
+        {/* Fret lines */}
+        {[0,1,2,3].map(f=>(
+          <line key={f} x1="10" y1={19+f*20} x2="110" y2={19+f*20} stroke="var(--border2)" strokeWidth="1"/>
+        ))}
+        {/* String lines */}
+        {[0,1,2,3,4,5].map(s=>(
+          <line key={s} x1={10+s*20} y1="15" x2={10+s*20} y2="95" stroke="var(--border2)" strokeWidth="1"/>
+        ))}
+        {/* Open/Muted markers */}
+        {chord.fingers.map((f,i)=>{
+          const x=10+i*20;
+          if(f[1]==='x') return <text key={i} x={x} y="12" textAnchor="middle" fontSize="10" fill="var(--red)" fontWeight="bold">×</text>
+          if(f[1]===0) return <text key={i} x={x} y="12" textAnchor="middle" fontSize="10" fill="var(--green)" fontWeight="bold">○</text>
+          return null;
+        })}
+        {/* Finger dots */}
+        {chord.fingers.map((f,i)=>{
+          if(typeof f[1]!=='number'||f[1]===0) return null;
+          const x=10+i*20;
+          const y=19+(f[1]-1)*20+10;
+          return(
+            <g key={i}>
+              <circle cx={x} cy={y} r="8" fill="var(--accent)" opacity="0.9"/>
+              <circle cx={x} cy={y} r="8" fill="url(#dotGrad)" opacity="0.8"/>
+            </g>
+          )
+        })}
+        <defs>
+          <radialGradient id="dotGrad" cx="30%" cy="30%">
+            <stop offset="0%" stopColor="rgba(255,255,255,0.4)"/>
+            <stop offset="100%" stopColor="transparent"/>
+          </radialGradient>
+        </defs>
+        {/* String labels */}
+        {strings.map((s,i)=>(
+          <text key={i} x={10+i*20} y="108" textAnchor="middle" fontSize="8" fill="var(--text3)" fontFamily="var(--font-mono)">{s}</text>
+        ))}
+      </svg>
+      {chord.fret>0&&<div style={{fontSize:'11px',color:'var(--text3)'}}>Casa {chord.fret}</div>}
+    </div>
+  )
+}
+
+// ─── CIFRA VIEW PAGE ──────────────────────────────────────────────────────────
+function CifraPage({song,onBack,addToast}){
+  const [fontSize,setFontSize]=useState(14);
+  const [isScrolling,setIsScrolling]=useState(false);
+  const [scrollSpeed,setScrollSpeed]=useState(30);
+  const [showYT,setShowYT]=useState(false);
+  const [isFav,setIsFav]=useState(false);
+  const [userRating,setUserRating]=useState(0);
+  const lyricsRef=useRef(null);
+  const scrollRef=useRef(null);
+  const [tone,setTone]=useState(0);
+  const tones=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+  useEffect(()=>{
+    if(isScrolling){
+      scrollRef.current=setInterval(()=>{
+        if(lyricsRef.current){
+          lyricsRef.current.scrollTop+=1;
+        }
+      },scrollSpeed);
+    }else{
+      clearInterval(scrollRef.current);
+    }
+    return()=>clearInterval(scrollRef.current);
+  },[isScrolling,scrollSpeed]);
+
+  const renderLyrics=(text)=>{
+    return text.split('\n').map((line,i)=>{
+      const parts=line.split(/(\[[^\]]+\])/g);
+      return(
+        <div key={i} style={{marginBottom:'4px'}}>
+          {parts.map((p,j)=>{
+            if(p.startsWith('[')){
+              const chord=p.slice(1,-1);
+              return<span key={j} className="chord-inline" onClick={()=>addToast(`Acorde: ${chord}`,'info')}>[{chord}]</span>
+            }
+            return<span key={j} className="lyrics-line">{p}</span>
+          })}
+        </div>
+      )
+    })
+  }
+
+  return(
+    <div className="cifra-view" style={{animation:'fadeInUp 0.5s ease'}}>
+      <button onClick={onBack} className="btn-secondary" style={{marginBottom:24,fontSize:13}}>
+        ← Voltar
+      </button>
+      <div className="cifra-header">
+        <div className="cifra-title">{song.title}</div>
+        <div className="cifra-artist">{song.artist}</div>
+        <div className="cifra-tags">
+          <span className="cifra-tag">🎸 {song.genre}</span>
+          <span className="cifra-tag">{'⭐'.repeat(song.diff)} Nível {song.diff}</span>
+          <span className="cifra-tag">👁 {song.views.toLocaleString()} views</span>
+          <span className="cifra-tag">⭐ {song.rating}/5</span>
+        </div>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          <button className={`nav-btn${isFav?' active':''}`} onClick={()=>{setIsFav(!isFav);addToast(isFav?'Removido dos favoritos':'Adicionado aos favoritos!',isFav?'info':'success')}} style={{width:'auto',padding:'6px 14px',borderRadius:'50px',fontSize:13,gap:6,display:'flex',alignItems:'center'}}>
+            {isFav?'❤️':'🤍'} {isFav?'Favoritado':'Favoritar'}
+          </button>
+          <button className="nav-btn" onClick={()=>setShowYT(!showYT)} style={{width:'auto',padding:'6px 14px',borderRadius:'50px',fontSize:13,gap:6,display:'flex',alignItems:'center'}}>
+            {showYT?'⏸':'▶️'} YouTube
+          </button>
+          <div style={{display:'flex',alignItems:'center',gap:4}}>
+            {[1,2,3,4,5].map(s=>(
+              <span key={s} onClick={()=>{setUserRating(s);addToast('Avaliação salva!','success')}} style={{cursor:'pointer',fontSize:18,color:s<=userRating?'var(--gold)':'var(--border2)',transition:'all 0.2s'}}>★</span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {showYT&&(
+        <div className="yt-player" style={{animation:'scaleIn 0.4s var(--transition-spring)'}}>
+          <iframe
+            src={`https://www.youtube.com/embed/${song.ytId}?autoplay=1&rel=0`}
+            allowFullScreen
+            allow="autoplay"
+            title={song.title}
+          />
+        </div>
+      )}
+
+      <div className="cifra-controls">
+        <div className="control-group">
+          <span className="control-label">Tamanho:</span>
+          <button className="control-btn" onClick={()=>setFontSize(f=>Math.max(11,f-1))}>A-</button>
+          <span style={{fontSize:12,minWidth:24,textAlign:'center'}}>{fontSize}</span>
+          <button className="control-btn" onClick={()=>setFontSize(f=>Math.min(20,f+1))}>A+</button>
+        </div>
+        <div className="control-group">
+          <span className="control-label">Tom:</span>
+          <button className="control-btn" onClick={()=>setTone(t=>(t-1+12)%12)}>♭</button>
+          <span style={{fontSize:12,minWidth:20,textAlign:'center'}}>{tone>0?`+${tone}`:tone===0?'0':tone}</span>
+          <button className="control-btn" onClick={()=>setTone(t=>(t+1)%12)}>♯</button>
+        </div>
+        <div className="control-group scroll-speed">
+          <span className="control-label">🔄</span>
+          <button className={`control-btn${isScrolling?' active':''}`} onClick={()=>setIsScrolling(!isScrolling)}>
+            {isScrolling?'⏸ Pausar':'▶ Auto-scroll'}
+          </button>
+          <input type="range" min="5" max="80" value={scrollSpeed} onChange={e=>setScrollSpeed(Number(e.target.value))} className="speed-slider" title="Velocidade"/>
+        </div>
+      </div>
+
+      <div ref={lyricsRef} style={{maxHeight:'60vh',overflowY:'auto',padding:'20px',background:'var(--surface)',border:'1px solid var(--border)',borderRadius:'var(--radius2)'}}>
+        <div className="lyrics-block" style={{fontSize:fontSize+'px'}}>{renderLyrics(song.lyrics)}</div>
+      </div>
+
+      <div style={{marginTop:24}}>
+        <h3 style={{fontFamily:'var(--font-display)',fontSize:16,fontWeight:700,marginBottom:12}}>Acordes desta música</h3>
+        <div className="grid-4">
+          {song.chords.map((c,i)=>{
+            const chord=CHORDS.find(ch=>ch.name===c||ch.name===c+'m')||CHORDS[i%CHORDS.length];
+            return<ChordDiagram key={i} chord={{...chord,name:c}} onClick={()=>addToast(`Acorde ${c} selecionado`,'info')}/>
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ─── MAIN APP ─────────────────────────────────────────────────────────────────
+function App(){
+  const [page,setPage]=useState('home');
+  const [theme,setTheme]=useState('dark');
+  const [selectedSong,setSelectedSong]=useState(null);
+  const [searchQuery,setSearchQuery]=useState('');
+  const [searchFocused,setSearchFocused]=useState(false);
+  const [genre,setGenre]=useState('Todos');
+  const [diff,setDiff]=useState('Todos');
+  const [toasts,setToasts]=useState([]);
+  const [favorites,setFavorites]=useState([]);
+  const [isLoggedIn,setIsLoggedIn]=useState(false);
+  const [showLogin,setShowLogin]=useState(false);
+  const [showRegister,setShowRegister]=useState(false);
+  const [user,setUser]=useState(null);
+  const [loginForm,setLoginForm]=useState({email:'',password:''});
+  const [registerForm,setRegisterForm]=useState({name:'',email:'',password:''});
+  const [selectedChord,setSelectedChord]=useState(null);
+  const [chordFilter,setChordFilter]=useState('Todos');
+  const [playlists,setPlaylists]=useState([
+    {id:1,name:'Minhas Favoritas',emoji:'❤️',count:3},
+    {id:2,name:'Para Praticar',emoji:'🎯',count:5},
+    {id:3,name:'Hits do IF',emoji:'🏫',count:8},
+    {id:4,name:'Músicas da Semana',emoji:'✨',count:4},
+  ]);
+  const toastId=useRef(0);
+
+  // Theme toggle
+  useEffect(()=>{
+    document.documentElement.setAttribute('data-theme',theme);
+  },[theme]);
+
+  const addToast=(msg,type='info')=>{
+    const id=++toastId.current;
+    setToasts(t=>[...t,{id,msg,type}]);
+    setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),3000);
+  };
+
+  const filteredSongs=SONGS.filter(s=>{
+    const q=searchQuery.toLowerCase();
+    const matchSearch=!q||s.title.toLowerCase().includes(q)||s.artist.toLowerCase().includes(q)||s.genre.toLowerCase().includes(q);
+    const matchGenre=genre==='Todos'||s.genre===genre;
+    const matchDiff=diff==='Todos'||(diff==='Iniciante'&&s.diff===1)||(diff==='Intermediário'&&s.diff===2)||(diff==='Avançado'&&s.diff>=3);
+    return matchSearch&&matchGenre&&matchDiff;
+  });
+
+  const searchResults=searchQuery.length>1?SONGS.filter(s=>
+    s.title.toLowerCase().includes(searchQuery.toLowerCase())||
+    s.artist.toLowerCase().includes(searchQuery.toLowerCase())
+  ).slice(0,5):[];
+
+  const handleLogin=()=>{
+    if(loginForm.email&&loginForm.password){
+      setIsLoggedIn(true);
+      setUser({name:'Usuário IF',email:loginForm.email,role:'user',avatar:'U'});
+      setShowLogin(false);
+      addToast('Login realizado com sucesso!','success');
+    }else{addToast('Preencha todos os campos','error')}
+  };
+  const handleRegister=()=>{
+    if(registerForm.name&&registerForm.email&&registerForm.password){
+      setIsLoggedIn(true);
+      setUser({name:registerForm.name,email:registerForm.email,role:'user',avatar:registerForm.name[0].toUpperCase()});
+      setShowRegister(false);
+      addToast('Conta criada com sucesso! Bem-vindo(a)!','success');
+    }else{addToast('Preencha todos os campos','error')}
+  };
+  const handleLogout=()=>{
+    setIsLoggedIn(false);setUser(null);
+    addToast('Logout realizado','info');
+  };
+
+  const toggleFav=(id)=>{
+    setFavorites(f=>f.includes(id)?f.filter(x=>x!==id):[...f,id]);
+    addToast(favorites.includes(id)?'Removido dos favoritos':'❤️ Adicionado aos favoritos!',favorites.includes(id)?'info':'success');
+  };
+
+  const chordTypes=['Todos','Maior','Menor','7ª Dom.','Diminuto'];
+  const filteredChords=chordFilter==='Todos'?CHORDS:CHORDS.filter(c=>c.type===chordFilter);
+
+  // Pages
+  const renderHome=()=>(
+    <div>
+      <div className="hero">
+        <div className="hero-bg"/>
+        <div className="hero-badge">
+          <CapivaraLogo size={20}/>
+          Sistema Oficial do IF
+        </div>
+        <h1>CifrasIF</h1>
+        <p>A biblioteca de cifras para violão do Instituto Federal. Aprenda, toque e compartilhe músicas com a comunidade.</p>
+        <div className="hero-cta">
+          <button className="btn-primary" onClick={()=>setPage('cifras')}>🎸 Explorar Cifras</button>
+          <button className="btn-secondary" onClick={()=>setPage('acordes')}>🎵 Biblioteca de Acordes</button>
+        </div>
+        <div className="stats-row">
+          {[['128','Cifras'],['64','Artistas'],['18','Gêneros'],['2.4k','Usuários']].map(([n,l])=>(
+            <div key={l} className="stat-card"><div className="stat-number">{n}</div><div className="stat-label">{l}</div></div>
+          ))}
+        </div>
+      </div>
+      <div className="container">
+        <div className="section">
+          <div className="section-header">
+            <div className="section-title">🔥 Mais Tocadas</div>
+            <span className="section-link" onClick={()=>setPage('cifras')}>Ver todas →</span>
+          </div>
+          <div className="grid-3">
+            {SONGS.slice(0,3).map(s=><SongCard key={s.id} song={s} onSelect={()=>{setSelectedSong(s);setPage('cifra')}} isFav={favorites.includes(s.id)} onFav={()=>toggleFav(s.id)}/>)}
+          </div>
+        </div>
+        <div className="section">
+          <div className="section-header">
+            <div className="section-title">📚 Playlists em Destaque</div>
+            <span className="section-link" onClick={()=>setPage('playlists')}>Ver todas →</span>
+          </div>
+          <div className="grid-4">
+            {playlists.map(p=>(
+              <div key={p.id} className="playlist-card" onClick={()=>addToast(`Abrindo playlist: ${p.name}`,'info')}>
+                <div className="playlist-cover">{p.emoji}</div>
+                <div className="playlist-title">{p.name}</div>
+                <div className="playlist-count">{p.count} músicas</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="section">
+          <div className="section-header">
+            <div className="section-title">🎸 Acordes Essenciais</div>
+            <span className="section-link" onClick={()=>setPage('acordes')}>Ver todos →</span>
+          </div>
+          <div className="grid-4">
+            {CHORDS.slice(0,8).map((c,i)=><ChordDiagram key={i} chord={c} onClick={()=>{setSelectedChord(c);setPage('acordes')}}/>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderCifras=()=>(
+    <div className="container section">
+      <div className="section-header">
+        <div className="section-title">🎵 Cifras</div>
+        <span style={{fontSize:13,color:'var(--text3)'}}>{filteredSongs.length} músicas</span>
+      </div>
+      <div className="filter-bar">
+        {GENRES.map(g=><button key={g} className={`filter-chip${genre===g?' active':''}`} onClick={()=>setGenre(g)}>{g}</button>)}
+      </div>
+      <div className="filter-bar">
+        {DIFFS.map(d=><button key={d} className={`filter-chip${diff===d?' active':''}`} onClick={()=>setDiff(d)}>{d}</button>)}
+      </div>
+      {filteredSongs.length===0?(
+        <div style={{textAlign:'center',padding:'60px 0',color:'var(--text3)'}}>
+          <div style={{fontSize:48,marginBottom:16}}>🔍</div>
+          <div style={{fontFamily:'var(--font-display)',fontSize:20,fontWeight:700,marginBottom:8}}>Nenhuma música encontrada</div>
+          <div style={{fontSize:14}}>Tente outro filtro ou termo de busca</div>
+        </div>
+      ):(
+        <div className="grid-3">
+          {filteredSongs.map(s=><SongCard key={s.id} song={s} onSelect={()=>{setSelectedSong(s);setPage('cifra')}} isFav={favorites.includes(s.id)} onFav={()=>toggleFav(s.id)}/>)}
+        </div>
+      )}
+    </div>
+  );
+
+  const renderAcordes=()=>(
+    <div className="container section">
+      <div className="section-header">
+        <div className="section-title">🎸 Biblioteca de Acordes</div>
+        <span style={{fontSize:13,color:'var(--text3)'}}>{filteredChords.length} acordes</span>
+      </div>
+      <div className="filter-bar">
+        {chordTypes.map(t=><button key={t} className={`filter-chip${chordFilter===t?' active':''}`} onClick={()=>setChordFilter(t)}>{t}</button>)}
+      </div>
+      <div className="grid-4">
+        {filteredChords.map((c,i)=>(
+          <ChordDiagram key={i} chord={c} onClick={()=>{
+            setSelectedChord(c);
+            addToast(`Acorde ${c.name} (${c.type}) selecionado`,'info');
+          }}/>
+        ))}
+      </div>
+      {selectedChord&&(
+        <div style={{marginTop:32,padding:24,background:'var(--surface)',border:'1px solid var(--border)',borderRadius:'var(--radius)',animation:'fadeInUp 0.4s ease'}}>
+          <h3 style={{fontFamily:'var(--font-display)',fontSize:20,fontWeight:800,marginBottom:8}}>
+            {selectedChord.name} <span style={{color:'var(--text3)',fontSize:14,fontWeight:400}}>— {selectedChord.type}</span>
+          </h3>
+          <p style={{color:'var(--text2)',fontSize:14,marginBottom:16}}>
+            Posição das cordas: {selectedChord.fingers.map((f,i)=>`${['E','A','D','G','B','e'][i]}:${f[1]==='x'?'×':f[1]===0?'○':f[1]}`).join(' ')}
+          </p>
+          <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+            {SONGS.filter(s=>s.chords.includes(selectedChord.name)).map(s=>(
+              <button key={s.id} className="filter-chip active" onClick={()=>{setSelectedSong(s);setPage('cifra')}}>
+                🎵 {s.title}
+              </button>
+            ))}
+            {SONGS.filter(s=>s.chords.includes(selectedChord.name)).length===0&&(
+              <span style={{color:'var(--text3)',fontSize:13}}>Nenhuma música vinculada</span>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderProfile=()=>(
+    <div className="container section">
+      {!isLoggedIn?(
+        <div style={{textAlign:'center',padding:'60px 0'}}>
+          <div style={{fontSize:64,marginBottom:24}}>👤</div>
+          <h2 style={{fontFamily:'var(--font-display)',fontSize:28,fontWeight:800,marginBottom:8}}>Faça Login</h2>
+          <p style={{color:'var(--text2)',marginBottom:24}}>Acesse seu perfil, favoritos e playlists personalizadas</p>
+          <div style={{display:'flex',gap:12,justifyContent:'center'}}>
+            <button className="btn-primary" onClick={()=>setShowLogin(true)}>Entrar</button>
+            <button className="btn-secondary" onClick={()=>setShowRegister(true)}>Criar conta</button>
+          </div>
+        </div>
+      ):(
+        <div>
+          <div className="profile-header">
+            <div className="avatar">{user.avatar}</div>
+            <div className="profile-info">
+              <h2>{user.name}</h2>
+              <p>{user.email}</p>
+              <p style={{fontSize:11,color:'var(--accent2)',marginTop:4}}>✅ Conta ativa</p>
+              <div className="profile-stats">
+                {[['12','Cifras'],['3','Playlists'],[favorites.length,'Favoritos']].map(([n,l])=>(
+                  <div key={l} className="profile-stat">
+                    <div className="profile-stat-n">{n}</div>
+                    <div className="profile-stat-l">{l}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <button className="btn-secondary" onClick={handleLogout} style={{marginLeft:'auto',alignSelf:'flex-start'}}>Sair</button>
+          </div>
+          <div className="grid-2">
+            <div className="admin-card">
+              <h3 style={{fontFamily:'var(--font-display)',fontSize:16,fontWeight:700,marginBottom:16}}>❤️ Favoritos</h3>
+              {favorites.length===0?(
+                <p style={{color:'var(--text3)',fontSize:13}}>Nenhum favorito ainda. Explore as cifras!</p>
+              ):(
+                SONGS.filter(s=>favorites.includes(s.id)).map(s=>(
+                  <div key={s.id} onClick={()=>{setSelectedSong(s);setPage('cifra')}} style={{padding:'12px',borderBottom:'1px solid var(--border)',cursor:'pointer',display:'flex',gap:10,alignItems:'center',borderRadius:8,transition:'background 0.2s'}} onMouseEnter={e=>e.currentTarget.style.background='var(--surface2)'} onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+                    <span style={{fontSize:20}}>{s.thumb}</span>
+                    <div><div style={{fontSize:14,fontWeight:600}}>{s.title}</div><div style={{fontSize:12,color:'var(--text3)'}}>{s.artist}</div></div>
+                  </div>
+                ))
+              )}
+            </div>
+            <div className="admin-card">
+              <h3 style={{fontFamily:'var(--font-display)',fontSize:16,fontWeight:700,marginBottom:16}}>🎵 Minhas Playlists</h3>
+              {playlists.map(p=>(
+                <div key={p.id} style={{padding:'12px',borderBottom:'1px solid var(--border)',display:'flex',alignItems:'center',gap:10,cursor:'pointer',borderRadius:8,transition:'background 0.2s'}} onMouseEnter={e=>e.currentTarget.style.background='var(--surface2)'} onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+                  <span style={{fontSize:20}}>{p.emoji}</span>
+                  <div style={{flex:1}}><div style={{fontSize:14,fontWeight:600}}>{p.name}</div><div style={{fontSize:12,color:'var(--text3)'}}>{p.count} músicas</div></div>
+                  <span style={{fontSize:11,color:'var(--accent2)'}}>→</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderAdmin=()=>(
+    <div className="container section">
+      <div className="section-header">
+        <div className="section-title">⚙️ Painel Administrativo</div>
+        <span className="badge badge-purple">Admin</span>
+      </div>
+      {!isLoggedIn?(
+        <div style={{textAlign:'center',padding:'40px',background:'var(--surface)',borderRadius:'var(--radius)',border:'1px solid var(--border)'}}>
+          <div style={{fontSize:48,marginBottom:16}}>🔐</div>
+          <p style={{color:'var(--text2)'}}>Faça login para acessar o painel administrativo</p>
+        </div>
+      ):(
+        <div style={{display:'flex',flexDirection:'column',gap:20}}>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(180px,1fr))',gap:12}}>
+            {[['🎵','Músicas',SONGS.length,'Gerenciar'],['👥','Usuários','2.4k','Gerenciar'],['🎸','Acordes',CHORDS.length,'Gerenciar'],['📊','Views','87k','Relatório']].map(([e,l,n,a])=>(
+              <div key={l} className="admin-card" style={{textAlign:'center',cursor:'pointer'}} onClick={()=>addToast(`${a}: ${l}`,'info')}>
+                <div style={{fontSize:32,marginBottom:8}}>{e}</div>
+                <div style={{fontFamily:'var(--font-display)',fontSize:24,fontWeight:800,color:'var(--accent2)'}}>{n}</div>
+                <div style={{fontSize:12,color:'var(--text3)',marginBottom:8}}>{l}</div>
+                <button className="control-btn" style={{fontSize:11}}>{a}</button>
+              </div>
+            ))}
+          </div>
+          <div className="admin-card">
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+              <h3 style={{fontFamily:'var(--font-display)',fontSize:16,fontWeight:700}}>Músicas Recentes</h3>
+              <button className="btn-primary" style={{fontSize:12,padding:'6px 14px'}} onClick={()=>addToast('Em desenvolvimento','info')}>+ Nova Cifra</button>
+            </div>
+            <div style={{overflowX:'auto'}}>
+              <table className="admin-table">
+                <thead><tr><th>Título</th><th>Artista</th><th>Gênero</th><th>Views</th><th>Status</th><th>Ações</th></tr></thead>
+                <tbody>
+                  {SONGS.map(s=>(
+                    <tr key={s.id}>
+                      <td><span style={{fontWeight:600}}>{s.title}</span></td>
+                      <td>{s.artist}</td>
+                      <td>{s.genre}</td>
+                      <td>{s.views.toLocaleString()}</td>
+                      <td><span className="badge badge-green">Publicado</span></td>
+                      <td>
+                        <div style={{display:'flex',gap:6}}>
+                          <button className="control-btn" style={{fontSize:11}} onClick={()=>addToast('Editando cifra...','info')}>✏️</button>
+                          <button className="control-btn" style={{fontSize:11}} onClick={()=>addToast('Cifra removida','error')}>🗑</button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="admin-card">
+            <h3 style={{fontFamily:'var(--font-display)',fontSize:16,fontWeight:700,marginBottom:16}}>Usuários Recentes</h3>
+            <table className="admin-table">
+              <thead><tr><th>Usuário</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
+              <tbody>
+                {[['Ana Silva','ana@aluno.if.edu.br','Aluno','Ativo'],['Prof. João','joao@if.edu.br','Professor','Ativo'],['Maria Oliveira','maria@aluno.if.edu.br','Aluno','Inativo'],['Admin IF','admin@if.edu.br','Admin','Ativo']].map(([n,e,r,s])=>(
+                  <tr key={n}>
+                    <td><strong>{n}</strong></td>
+                    <td>{e}</td>
+                    <td><span className={`badge ${r==='Admin'?'badge-purple':r==='Professor'?'badge-gold':'badge-green'}`}>{r}</span></td>
+                    <td><span className={`badge ${s==='Ativo'?'badge-green':'badge-red'}`}>{s}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderCredits=()=>(
+    <div className="credits-page">
+      <div className="credits-logo-big"><CapivaraLogo size={70}/></div>
+      <div className="credits-name">xshiaxz</div>
+      <div className="credits-role">Desenvolvedor Full Stack</div>
+      <div className="credits-divider"/>
+      <div className="credits-text">
+        <p>CifrasIF foi criado com ❤️ para a comunidade do Instituto Federal.</p>
+        <p style={{marginTop:12}}>Uma plataforma moderna para conectar estudantes através da música, facilitar o aprendizado do violão e preservar a cultura musical brasileira.</p>
+      </div>
+      <div style={{marginTop:40,display:'flex',flexDirection:'column',gap:12,alignItems:'center'}}>
+        {[['🎸','Sistema de Cifras','React + Tailwind'],['🐍','Backend','Python + Flask'],['🗄','Banco de Dados','PostgreSQL + SQLite'],['📱','PWA','Service Workers'],['🎨','Design','iOS-Inspired UI']].map(([e,n,t])=>(
+          <div key={n} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 20px',background:'var(--surface)',border:'1px solid var(--border)',borderRadius:'50px',fontSize:13}}>
+            <span>{e}</span><strong>{n}</strong><span style={{color:'var(--text3)'}}>—</span><span style={{color:'var(--accent2)'}}>{t}</span>
+          </div>
+        ))}
+      </div>
+      <div className="credits-divider"/>
+      <p style={{color:'var(--text3)',fontSize:13}}>© 2025 CifrasIF — Instituto Federal · Todos os direitos reservados</p>
+    </div>
+  );
+
+  const renderPlaylists=()=>(
+    <div className="container section">
+      <div className="section-header">
+        <div className="section-title">📚 Playlists</div>
+        {isLoggedIn&&<button className="btn-primary" style={{fontSize:12,padding:'6px 14px'}} onClick={()=>addToast('Criando nova playlist...','info')}>+ Nova</button>}
+      </div>
+      <div className="grid-4">
+        {playlists.map(p=>(
+          <div key={p.id} className="playlist-card" onClick={()=>addToast(`Abrindo: ${p.name}`,'info')}>
+            <div className="playlist-cover">{p.emoji}</div>
+            <div className="playlist-title">{p.name}</div>
+            <div className="playlist-count">{p.count} músicas</div>
+          </div>
+        ))}
+      </div>
+      <div style={{marginTop:32}}>
+        <div className="section-header">
+          <div className="section-title">🔥 Mais Populares</div>
+        </div>
+        <div className="grid-3">
+          {SONGS.sort((a,b)=>b.views-a.views).map(s=>(
+            <SongCard key={s.id} song={s} onSelect={()=>{setSelectedSong(s);setPage('cifra')}} isFav={favorites.includes(s.id)} onFav={()=>toggleFav(s.id)}/>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  const navItems=[
+    {id:'home',label:'Início',icon:<HomeIcon/>},
+    {id:'cifras',label:'Cifras',icon:<MusicIcon/>},
+    {id:'acordes',label:'Acordes',icon:<GuitarIcon/>},
+    {id:'playlists',label:'Listas',icon:<ListIcon/>},
+    {id:'perfil',label:'Perfil',icon:<UserIcon/>},
+  ];
+
+  return(
+    <div className="app">
+      {/* NAVIGATION */}
+      <nav className="nav">
+        <div className="nav-logo" onClick={()=>setPage('home')}>
+          <CapivaraLogo size={32}/>
+          <span>CifrasIF</span>
+        </div>
+        <div className="nav-tabs">
+          {navItems.map(n=>(
+            <button key={n.id} className={`nav-tab${page===n.id?' active':''}`} onClick={()=>setPage(n.id)}>{n.label}</button>
+          ))}
+          <button className={`nav-tab${page==='admin'?' active':''}`} onClick={()=>setPage('admin')}>Admin</button>
+        </div>
+        <div className="nav-search">
+          <span className="nav-search-icon">🔍</span>
+          <input
+            value={searchQuery}
+            onChange={e=>setSearchQuery(e.target.value)}
+            onFocus={()=>setSearchFocused(true)}
+            onBlur={()=>setTimeout(()=>setSearchFocused(false),200)}
+            placeholder="Buscar música, artista, acorde..."
+          />
+          {searchFocused&&searchResults.length>0&&(
+            <div className="search-dropdown">
+              {searchResults.map(s=>(
+                <div key={s.id} className="search-result-item" onMouseDown={()=>{setSelectedSong(s);setPage('cifra');setSearchQuery('')}}>
+                  <div className="search-result-icon">{s.thumb}</div>
+                  <div className="search-result-text">
+                    <div className="search-result-title">{s.title}</div>
+                    <div className="search-result-sub">{s.artist} · {s.genre}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="nav-actions">
+          <button className="nav-btn" onClick={()=>{setTheme(t=>t==='dark'?'light':'dark');addToast(`Modo ${theme==='dark'?'claro':'escuro'} ativado`,'info')}} title="Tema">
+            {theme==='dark'?'☀️':'🌙'}
+          </button>
+          {isLoggedIn?(
+            <div onClick={()=>setPage('perfil')} style={{width:36,height:36,borderRadius:'50%',background:'linear-gradient(135deg,var(--accent),var(--green))',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:15,fontWeight:800,color:'#fff',fontFamily:'var(--font-display)'}}>
+              {user?.avatar}
+            </div>
+          ):(
+            <button className="nav-btn" onClick={()=>setShowLogin(true)} title="Login">👤</button>
+          )}
+          <button className="nav-btn" onClick={()=>setPage('credits')} title="Créditos">ℹ️</button>
+        </div>
+      </nav>
+
+      {/* MAIN */}
+      <main className="main">
+        {page==='home'&&renderHome()}
+        {page==='cifras'&&renderCifras()}
+        {page==='cifra'&&selectedSong&&<CifraPage song={selectedSong} onBack={()=>setPage('cifras')} addToast={addToast}/>}
+        {page==='acordes'&&renderAcordes()}
+        {page==='playlists'&&renderPlaylists()}
+        {page==='perfil'&&renderProfile()}
+        {page==='admin'&&renderAdmin()}
+        {page==='credits'&&renderCredits()}
+      </main>
+
+      {/* BOTTOM NAV (mobile) */}
+      <nav className="bottom-nav">
+        {navItems.map(n=>(
+          <button key={n.id} className={`bottom-nav-btn${page===n.id?' active':''}`} onClick={()=>setPage(n.id)}>
+            {n.icon}
+            {n.label}
+          </button>
+        ))}
+      </nav>
+
+      {/* FAB */}
+      <button className="fab" onClick={()=>{setPage('cifras');addToast('Explore nossas cifras!','info')}} title="Explorar">🎸</button>
+
+      {/* LOGIN MODAL */}
+      {showLogin&&(
+        <div className="modal-overlay" onClick={()=>setShowLogin(false)}>
+          <div className="modal" onClick={e=>e.stopPropagation()} style={{position:'relative'}}>
+            <button className="modal-close" onClick={()=>setShowLogin(false)}>×</button>
+            <div style={{textAlign:'center',marginBottom:20}}>
+              <CapivaraLogo size={48}/>
+            </div>
+            <h2>Entrar no CifrasIF</h2>
+            <p>Acesse sua conta para favoritar, criar playlists e muito mais</p>
+            <div className="form-group">
+              <label className="form-label">Email</label>
+              <input className="form-input" type="email" placeholder="seu@aluno.if.edu.br" value={loginForm.email} onChange={e=>setLoginForm(f=>({...f,email:e.target.value}))}/>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Senha</label>
+              <input className="form-input" type="password" placeholder="••••••••" value={loginForm.password} onChange={e=>setLoginForm(f=>({...f,password:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleLogin()}/>
+            </div>
+            <div className="modal-footer">
+              <button className="btn-primary" style={{flex:1}} onClick={handleLogin}>Entrar</button>
+              <button className="btn-secondary" onClick={()=>{setShowLogin(false);setShowRegister(true)}}>Criar conta</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* REGISTER MODAL */}
+      {showRegister&&(
+        <div className="modal-overlay" onClick={()=>setShowRegister(false)}>
+          <div className="modal" onClick={e=>e.stopPropagation()} style={{position:'relative'}}>
+            <button className="modal-close" onClick={()=>setShowRegister(false)}>×</button>
+            <div style={{textAlign:'center',marginBottom:20}}>
+              <CapivaraLogo size={48}/>
+            </div>
+            <h2>Criar Conta</h2>
+            <p>Junte-se à comunidade de músicos do IF</p>
+            <div className="form-group">
+              <label className="form-label">Nome completo</label>
+              <input className="form-input" placeholder="Seu nome" value={registerForm.name} onChange={e=>setRegisterForm(f=>({...f,name:e.target.value}))}/>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Email institucional</label>
+              <input className="form-input" type="email" placeholder="seu@aluno.if.edu.br" value={registerForm.email} onChange={e=>setRegisterForm(f=>({...f,email:e.target.value}))}/>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Senha</label>
+              <input className="form-input" type="password" placeholder="Mín. 8 caracteres" value={registerForm.password} onChange={e=>setRegisterForm(f=>({...f,password:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleRegister()}/>
+            </div>
+            <div className="modal-footer">
+              <button className="btn-primary" style={{flex:1}} onClick={handleRegister}>Criar conta</button>
+              <button className="btn-secondary" onClick={()=>{setShowRegister(false);setShowLogin(true)}}>Já tenho conta</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TOASTS */}
+      <div className="toast-container">
+        {toasts.map(t=>(
+          <div key={t.id} className={`toast ${t.type}`}>
+            {t.type==='success'?'✅':t.type==='error'?'❌':'ℹ️'}
+            {t.msg}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ─── SONG CARD ────────────────────────────────────────────────────────────────
+function SongCard({song,onSelect,isFav,onFav}){
+  return(
+    <div className="song-card" onClick={onSelect}>
+      <div className="song-thumb">
+        <div className="song-thumb-gradient"/>
+        <span style={{fontSize:36,position:'relative',zIndex:1}}>{song.thumb}</span>
+      </div>
+      <div className="song-meta">
+        <span className="song-genre">{song.genre}</span>
+        <div className="song-diff">
+          {[1,2,3,4,5].map(i=><span key={i} className={i<=song.diff?'filled':''}/>)}
+        </div>
+      </div>
+      <div className="song-title">{song.title}</div>
+      <div className="song-artist">{song.artist}</div>
+      <div className="song-footer">
+        <div className="song-rating">
+          {'★'.repeat(Math.round(song.rating))} {song.rating}
+        </div>
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          <span className="song-views">👁 {(song.views/1000).toFixed(1)}k</span>
+          <div className={`fav-btn${isFav?' active':''}`} onClick={e=>{e.stopPropagation();onFav()}}>{isFav?'❤️':'🤍'}</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ─── ICONS ────────────────────────────────────────────────────────────────────
+function HomeIcon(){return<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>}
+function MusicIcon(){return<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>}
+function GuitarIcon(){return<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11.5 15.5 L8 12 L4 16 C2.5 17.5 2.5 19.5 4 21 C5.5 22.5 7.5 22.5 9 21 L13 17 L9.5 13.5"/><path d="M14 4 L20 10 L16.5 13.5 L10.5 7.5 Z"/><line x1="14" y1="10" x2="10" y2="14"/></svg>}
+function ListIcon(){return<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>}
+function UserIcon(){return<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

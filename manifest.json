@@ -1,0 +1,38 @@
+{
+  "name": "CifrasIF — Sistema de Cifras",
+  "short_name": "CifrasIF",
+  "description": "Sistema de cifras para violão do Instituto Federal",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06060f",
+  "theme_color": "#7c6af7",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["music", "education"],
+  "lang": "pt-BR",
+  "shortcuts": [
+    {
+      "name": "Explorar Cifras",
+      "url": "/?page=cifras",
+      "description": "Ver todas as cifras"
+    },
+    {
+      "name": "Biblioteca de Acordes",
+      "url": "/?page=acordes",
+      "description": "Ver diagramas de acordes"
+    }
+  ]
+}
